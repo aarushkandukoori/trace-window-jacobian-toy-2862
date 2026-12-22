@@ -1,0 +1,14 @@
+{
+  "dim": 10,
+  "seeds": 20,
+  "clean_best_w": 40,
+  "clean_err_best": 0.1442,
+  "clean_err_w11": 0.533,
+  "clean_ratio_best": 0.06577,
+  "clean_ratio_exact": 0.05721,
+  "noisy_best_w": 160,
+  "noisy_err_best": 0.3107,
+  "noisy_err_w11": 5.896,
+  "noisy_ratio_best": 0.1412,
+  "noisy_ratio_exact": 0.04462
+}

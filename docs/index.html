@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace Window Length and Online Jacobian Quality</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Trace Window Length and Online Jacobian Quality</h1>
+<p>A pure-Python toy that sweeps how many recent evaluations of a rank-based optimizer are used to fit a local Jacobian, and shows how fit quality and the resulting damped Gauss-Newton step change with and without noise on a synthetic residual problem.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Yu et al., JANUS: Online Jacobian-Aligned Infill for Black-Box Optimization (arXiv:2608.22862).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>A toy illustration on synthetic data. A simple evolution strategy that only sees ranks runs on a nonlinear residual problem (d = 10). At its final mean, a local Jacobian is fit by least squares on the last W evaluations, for W from 6 to 320. Over 20 seeds the demo reports the median relative Jacobian error and the median f ratio after one damped Gauss-Newton step from the fit, with the same step from the exact Jacobian as a reference. It does this for noise-free and noisy evaluations. It runs on plain python3 with no installs, uses matplotlib for the figure if present, and otherwise uses a built-in PNG writer. Outputs are a printed table, results/results.json and results/figure.png.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Problem dimension (number of variables)</td><td>10</td></tr><tr><td>Number of random seeds</td><td>20</td></tr><tr><td>Best window, no noise (evaluations)</td><td>40</td></tr><tr><td>Median Jacobian error at best window, no noise</td><td>0.1442</td></tr><tr><td>Median Jacobian error at W = 11, no noise</td><td>0.533</td></tr><tr><td>Median f ratio after step, best window, no noise</td><td>0.06577</td></tr><tr><td>Median f ratio after step, exact Jacobian, no noise</td><td>0.05721</td></tr><tr><td>Best window, noisy (evaluations)</td><td>160</td></tr><tr><td>Median Jacobian error at best window, noisy</td><td>0.3107</td></tr><tr><td>Median Jacobian error at W = 11, noisy</td><td>5.896</td></tr><tr><td>Median f ratio after step, best window, noisy</td><td>0.1412</td></tr><tr><td>Median f ratio after step, exact Jacobian, noisy</td><td>0.04462</td></tr></table>
+<ul><li>In this toy run without noise, the median Jacobian error was lowest at a middle window of W = 40 (0.1442). It was higher for both short windows (0.7284 at W = 6) and long windows (0.3906 at W = 320).</li><li>With noisy evaluations (noise sd 0.05), the window with the lowest median error moved longer, to W = 160 (0.3107). Short windows were much worse, from 1.311 at W = 6 to 1.591 at W = 16, with a spike to 5.896 at W = 11.</li><li>Without noise, one damped Gauss-Newton step from the best-window fit gave a median f ratio of 0.06577, close to 0.05721 for the same step with the exact Jacobian.</li><li>With noise, the best-window step gave a median f ratio of 0.1412, compared with 0.04462 using the exact Jacobian. So the noisy fit left a clear gap.</li><li>The lowest-error window was not always the best one for the step. Without noise, the smallest median f ratio (0.04776) came at W = 80, not at W = 40.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>This is a toy illustration on synthetic data the code generates (one nonlinear residual problem, d = 10). It is not the paper&#x27;s data or setting.</li><li>It uses only 20 seeds, one simple rank-based evolution strategy, and one noise level (sd 0.05). Results are medians and may change with other settings.</li><li>It does not test or reproduce the method in the paper. It only illustrates the general idea that window length affects Jacobian quality.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>How long should the trace window be for an online Jacobian estimate</strong>. When a local Jacobian is estimated online from a population optimizer&#x27;s recent evaluations, how does window length trade estimate variance against staleness, and can a cheap per-run rule choose it?</p>
+<ol><li>Week 1: extend the toy to CMA-ES traces and a few synthetic test functions, logging Jacobian error per window and noise level.</li><li>Week 2: compare simple window rules (multiple of d, generations since step-size drop, held-out fit residual) against the best fixed window.</li><li>Week 3: if the released code exposes a window setting, run the same sweep there on a small function subset, using the code&#x27;s default settings.</li><li>Week 4: write a short note with figures on when the window length matters and when it does not.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/trace-window-jacobian-toy-2862">https://github.com/aarushkandukoori/trace-window-jacobian-toy-2862</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>
